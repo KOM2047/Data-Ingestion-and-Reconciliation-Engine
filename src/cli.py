@@ -6,6 +6,7 @@ import argparse
 import subprocess
 import sys
 
+from src.bronze import ingest_all_bronze
 from src.config import get_settings
 from src.db import check_database_health, close_pool
 from src.generator import generate_all_files
@@ -65,6 +66,25 @@ def main(argv: list[str] | None = None) -> int:
                 output_dir=str(settings.data_raw_dir),
                 seed=settings.generator_seed,
                 files={k: str(v) for k, v in generated.items()},
+            )
+            return 0
+
+        if args.command == "ingest":
+            bronze_results = ingest_all_bronze(
+                data_raw_dir=settings.data_raw_dir,
+                force_reload=args.force_reload,
+                settings=settings,
+            )
+            ingested_count = sum(
+                1 for r in bronze_results if r.action in ("INGESTED", "RELOADED")
+            )
+            log.info(
+                "bronze_ingestion_summary",
+                force_reload=args.force_reload,
+                files_total=len(bronze_results),
+                files_ingested=ingested_count,
+                files_skipped=sum(1 for r in bronze_results if r.action == "SKIPPED"),
+                total_rows_extracted=sum(r.rows_extracted for r in bronze_results),
             )
             return 0
 
