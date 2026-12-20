@@ -8,6 +8,7 @@ import sys
 
 from src.config import get_settings
 from src.db import check_database_health, close_pool
+from src.generator import generate_all_files
 from src.logging_config import configure_logging, get_logger
 
 
@@ -53,6 +54,19 @@ def main(argv: list[str] | None = None) -> int:
             status = check_database_health(settings)
             log.info("database_healthcheck", **status)
             return 0 if status["healthy"] else 1
+
+        if args.command == "generate":
+            generated = generate_all_files(
+                output_dir=settings.data_raw_dir,
+                seed=settings.generator_seed,
+            )
+            log.info(
+                "synthetic_data_generated",
+                output_dir=str(settings.data_raw_dir),
+                seed=settings.generator_seed,
+                files={k: str(v) for k, v in generated.items()},
+            )
+            return 0
 
         if args.command == "test":
             cmd = ["pytest", *args.pytest_args]
