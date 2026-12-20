@@ -11,6 +11,7 @@ from src.config import get_settings
 from src.db import check_database_health, close_pool
 from src.generator import generate_all_files
 from src.logging_config import configure_logging, get_logger
+from src.silver import process_all_silver
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -85,6 +86,14 @@ def main(argv: list[str] | None = None) -> int:
                 files_ingested=ingested_count,
                 files_skipped=sum(1 for r in bronze_results if r.action == "SKIPPED"),
                 total_rows_extracted=sum(r.rows_extracted for r in bronze_results),
+            )
+
+            silver_metrics = process_all_silver(settings=settings)
+            log.info(
+                "silver_processing_summary",
+                rows_scanned=sum(m.rows_scanned for m in silver_metrics),
+                rows_staged=sum(m.rows_staged for m in silver_metrics),
+                rows_quarantined=sum(m.rows_quarantined for m in silver_metrics),
             )
             return 0
 
