@@ -1,0 +1,48 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: reconciliation_postgres
+    environment:
+      POSTGRES_DB: ${PGDATABASE:-reconciliation_engine}
+      POSTGRES_USER: ${PGUSER:-reconcile_user}
+      POSTGRES_PASSWORD: ${PGPASSWORD:-reconcile_dev_password}
+    ports:
+      - "${PGPORT:-5432}:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./db/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "pg_isready -U ${PGUSER:-reconcile_user} -d ${PGDATABASE:-reconciliation_engine}",
+        ]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  pipeline:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      PGHOST: postgres
+      PGPORT: 5432
+      PGDATABASE: ${PGDATABASE:-reconciliation_engine}
+      PGUSER: ${PGUSER:-reconcile_user}
+      PGPASSWORD: ${PGPASSWORD:-reconcile_dev_password}
+      DATA_RAW_DIR: ${DATA_RAW_DIR:-data/raw}
+      GENERATOR_SEED: ${GENERATOR_SEED:-42}
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
+      LOG_FORMAT: ${LOG_FORMAT:-console}
+    volumes:
+      - ./data:/app/data
+      - ./src:/app/src
+      - ./dbt_project:/app/dbt_project
+      - ./tests:/app/tests
+
+volumes:
+  pgdata:
