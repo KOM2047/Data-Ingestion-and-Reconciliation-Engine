@@ -1,0 +1,85 @@
+version: 2
+
+sources:
+  - name: bronze
+    schema: bronze
+    description: Immutable raw JSONB source-of-truth tables and SHA-256 ingestion manifest.
+    tables:
+      - name: ingestion_manifest
+        columns:
+          - name: file_hash
+            tests:
+              - unique
+              - not_null
+          - name: source_file_name
+            tests:
+              - not_null
+          - name: source_type
+            tests:
+              - not_null
+              - accepted_values:
+                  arguments:
+                    values: ["rent_roll", "expenses", "invoices", "lease_schedules"]
+      - name: raw_rent_roll
+        columns:
+          - name: lineage_id
+            tests:
+              - unique
+              - not_null
+      - name: raw_expenses
+        columns:
+          - name: lineage_id
+            tests:
+              - unique
+              - not_null
+      - name: raw_invoices
+        columns:
+          - name: lineage_id
+            tests:
+              - unique
+              - not_null
+      - name: raw_lease_schedules
+        columns:
+          - name: lineage_id
+            tests:
+              - unique
+              - not_null
+
+  - name: silver
+    schema: silver
+    description: Typed staging tables and quarantined anomaly records.
+    tables:
+      - name: stg_rent_roll
+        columns:
+          - name: lineage_id
+            tests:
+              - unique
+              - not_null
+      - name: stg_expenses
+        columns:
+          - name: lineage_id
+            tests:
+              - unique
+              - not_null
+      - name: stg_invoices
+        columns:
+          - name: lineage_id
+            tests:
+              - unique
+              - not_null
+      - name: stg_lease_schedules
+        columns:
+          - name: lineage_id
+            tests:
+              - unique
+              - not_null
+      - name: quarantine_records
+        columns:
+          - name: quarantine_id
+            tests:
+              - unique
+              - not_null
+          - name: lineage_id
+            tests:
+              - unique
+              - not_null
