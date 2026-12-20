@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
+import io
 import random
+import zipfile
 from datetime import date, datetime
 from decimal import Decimal
 from pathlib import Path
@@ -199,5 +201,17 @@ def generate_expenses_xlsx(output_dir: Path, seed: int = 42) -> Path:
         ]
     )
 
-    wb.save(output_path)
+    # Save deterministically by normalizing ZIP entry timestamps inside the .xlsx archive
+    raw_buf = io.BytesIO()
+    wb.save(raw_buf)
+    raw_buf.seek(0)
+    fixed_zip_dt = (2026, 4, 1, 0, 0, 0)
+    with zipfile.ZipFile(raw_buf, "r") as zin, zipfile.ZipFile(
+        output_path, "w", compression=zipfile.ZIP_DEFLATED
+    ) as zout:
+        for info in sorted(zin.infolist(), key=lambda i: i.filename):
+            data = zin.read(info.filename)
+            new_info = zipfile.ZipInfo(filename=info.filename, date_time=fixed_zip_dt)
+            new_info.compress_type = zipfile.ZIP_DEFLATED
+            zout.writestr(new_info, data)
     return output_path
