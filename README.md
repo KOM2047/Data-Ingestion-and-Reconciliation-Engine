@@ -261,16 +261,3 @@ JOIN gold.dim_property p ON p.property_key = f.property_key
 GROUP BY p.property_id, p.property_name, p.property_type
 ORDER BY net_operating_income DESC;
 ```
-
----
-
-## Delivery Milestones
-
-- [x] **Step 0**: Repository initialization (`.gitignore`, `.env.example`, `README.md` skeleton)
-- [x] **Step 1**: Docker Compose infrastructure & PostgreSQL Medallion schemas (`feat/infra-docker-db`)
-- [x] **Step 2**: Deterministic messy synthetic data generators (`feat/synthetic-data-generator`)
-- [x] **Step 3**: Bronze ingestion & SHA-256 manifest (`feat/bronze-ingestion`)
-- [x] **Step 4**: Silver validation & quarantine router (`feat/silver-validation-quarantine`)
-- [x] **Step 5**: Gold star schema & dbt reconciliation proof (`feat/gold-dbt-reconciliation`)
-- [x] **Step 6**: Unified CLI & E2E audit test suite (`feat/e2e-audit-tests`)
-- [x] **Step 7**: Portfolio documentation polish (`main`)
