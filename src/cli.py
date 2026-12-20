@@ -97,6 +97,20 @@ def main(argv: list[str] | None = None) -> int:
             )
             return 0
 
+        if args.command == "transform":
+            cmd = [
+                "dbt",
+                "build",
+                "--project-dir",
+                str(settings.dbt_project_dir),
+                "--profiles-dir",
+                str(settings.dbt_project_dir),
+            ]
+            log.info("running_dbt_build", command=cmd)
+            rc = subprocess.call(cmd)
+            log.info("dbt_build_finished", return_code=rc)
+            return rc
+
         if args.command == "test":
             cmd = ["pytest", *args.pytest_args]
             log.info("running_pytest", command=cmd)

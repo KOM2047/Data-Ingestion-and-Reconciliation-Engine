@@ -1,0 +1,13 @@
+reconciliation_engine:
+  target: dev
+  outputs:
+    dev:
+      type: postgres
+      host: "{{ env_var('PGHOST', 'postgres') }}"
+      port: "{{ env_var('PGPORT', '5432') | int }}"
+      user: "{{ env_var('PGUSER', 'reconcile_user') }}"
+      password: "{{ env_var('PGPASSWORD', 'reconcile_dev_password') }}"
+      dbname: "{{ env_var('PGDATABASE', 'reconciliation_engine') }}"
+      schema: gold
+      threads: 4
+      keepalives_idle: 0

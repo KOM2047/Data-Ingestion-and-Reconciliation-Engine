@@ -1,0 +1,29 @@
+name: "reconciliation_engine"
+version: "0.1.0"
+config-version: 2
+
+profile: "reconciliation_engine"
+
+model-paths: ["models"]
+analysis-paths: ["analyses"]
+test-paths: ["tests"]
+seed-paths: ["seeds"]
+macro-paths: ["macros"]
+snapshot-paths: ["snapshots"]
+
+clean-targets:
+  - "target"
+  - "dbt_packages"
+
+seeds:
+  reconciliation_engine:
+    +schema: gold
+
+models:
+  reconciliation_engine:
+    staging:
+      +materialized: view
+      +schema: silver
+    gold:
+      +materialized: table
+      +schema: gold
